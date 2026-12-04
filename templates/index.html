@@ -5,20 +5,27 @@
   <script src="https://cdn.plot.ly/plotly-2.35.2.min.js"></script>
   <style>
     body { font-family: sans-serif; max-width: 800px; margin: 40px auto; padding: 0 16px; }
-    input, button { padding: 8px; margin: 4px 0; }
+    input, select, button { padding: 8px; margin: 4px 0; }
     .error { color: #c00; }
   </style>
 </head>
 <body>
-  <h1>ECM Toolkit: RC Low-Pass Filter</h1>
+  <h1>ECM Toolkit: RC Filter</h1>
   <form method="POST">
+    <label>Filter type</label><br>
+    <select name="ftype">
+      <option value="lowpass" {% if result and result.ftype == "lowpass" %}selected{% endif %}>Low-pass</option>
+      <option value="highpass" {% if result and result.ftype == "highpass" %}selected{% endif %}>High-pass</option>
+    </select><br>
     <label>Resistance R (ohms)</label><br>
     <input name="r" type="number" step="any" required><br>
     <label>Capacitance C (microfarads)</label><br>
     <input name="c" type="number" step="any" required><br>
     <button type="submit">Calculate</button>
   </form>
+
   {% if error %}<p class="error">{{ error }}</p>{% endif %}
+
   {% if result %}
     <h2>Cutoff frequency: {{ result.fc }} Hz</h2>
     <div id="mag"></div>
