@@ -32,7 +32,11 @@
     <div id="phase"></div>
     <script>
       const d = {{ result | tojson }};
-      Plotly.newPlot("mag", [{x: d.f, y: d.mag, type: "scatter"}],
+      Plotly.newPlot("mag", [
+  {x: d.f, y: d.mag, type: "scatter", name: "Magnitude"},
+  {x: [d.fc], y: [-3.01], mode: "markers", name: "-3 dB at cutoff",
+   marker: {size: 12, color: "red"}}
+],
         {title: "Magnitude (dB)", xaxis: {type: "log", title: "Frequency (Hz)"}, yaxis: {title: "dB"}});
       Plotly.newPlot("phase", [{x: d.f, y: d.phase, type: "scatter"}],
         {title: "Phase (degrees)", xaxis: {type: "log", title: "Frequency (Hz)"}, yaxis: {title: "Degrees"}});
