@@ -1,0 +1,50 @@
+# ECM Toolkit
+
+A Flask web app with interactive tools for electronics students. It currently includes an RC filter designer that calculates the cutoff frequency and plots the Bode response.
+
+![High-pass Bode plot](docs/screenshot-highpass.png)
+
+![Low-pass Bode plot](docs/screenshot-lowpass.png)
+
+## Features
+
+- RC low-pass and high-pass filter options
+- Cutoff frequency calculation
+- Magnitude (dB) and phase (degrees) Bode plots on a log frequency axis
+- -3 dB marker at the cutoff frequency
+- Input validation with an error message
+
+## How it works
+
+Cutoff frequency: fc = 1 / (2 * pi * R * C)
+
+- Low-pass: H(jw) = 1 / (1 + jwRC)
+- High-pass: H(jw) = jwRC / (1 + jwRC)
+
+The backend (Flask and NumPy) evaluates the transfer function over a range of frequencies around fc, and the frontend draws the plots with Plotly.
+
+## Run it locally
+
+```
+git clone https://github.com/aditya-14-ui/ecm-toolkit.git
+cd ecm-toolkit
+python -m venv venv
+source venv/Scripts/activate    # Windows Git Bash (Mac/Linux: source venv/bin/activate)
+pip install -r requirements.txt
+python app.py
+```
+Then open http://127.0.0.1:5000
+
+## Tech stack
+
+Python, Flask, NumPy, Plotly.js, HTML/CSS
+
+## Planned
+
+- Truth table generator
+- Resistor network solver
+- K-map simplifier
+
+## Author
+
+Aditya Rajeev, first-year Electronics and Computer Engineering student
