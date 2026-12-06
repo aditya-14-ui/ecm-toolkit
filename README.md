@@ -1,10 +1,15 @@
 # ECM Toolkit
 
+**Live demo:** https://ecm-toolkit.onrender.com/
+
+> Hosted on a free tier, so the first load after a period of inactivity can take about a minute.
+
 A Flask web app with interactive tools for electronics students. It currently includes an RC filter designer that calculates the cutoff frequency and plots the Bode response.
 
 ![High-pass Bode plot](docs/screenshot-highpass.png)
 
 ![Low-pass Bode plot](docs/screenshot-lowpass.png)
+
 
 ## Features
 
