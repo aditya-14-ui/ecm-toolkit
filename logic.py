@@ -121,3 +121,45 @@ def evaluate(node, values):
     if kind == "OR":
         return left or right
     return left != right    # XOR
+
+def truth_table(expression):
+    """Return the variables and every row of the truth table."""
+    if not expression or not expression.strip():
+        raise ExpressionError("Please enter an expression.")
+    if len(expression) > MAX_LENGTH:
+        raise ExpressionError(f"Expression is too long (max {MAX_LENGTH} characters).")
+
+    tokens = tokenize(expression)
+    variables = sorted({value for kind, value in tokens if kind == "VAR"})
+    if len(variables) > MAX_VARS:
+        raise ExpressionError(f"Too many variables (max {MAX_VARS}).")
+
+    tree = Parser(tokens).parse()
+
+    rows = []
+    for combo in itertools.product([False, True], repeat=len(variables)):
+        values = dict(zip(variables, combo))
+        rows.append({
+            "inputs": [int(v) for v in combo],
+            "output": int(evaluate(tree, values)),
+        })
+    return {"variables": variables, "rows": rows}
+
+
+if __name__ == "__main__":
+    good = ["A AND B", "A and (B or not C)", "A ^ B", "(A | B) & !C"]
+    for expr in good:
+        table = truth_table(expr)
+        print(expr)
+        print(" ".join(table["variables"]), "| OUT")
+        for row in table["rows"]:
+            print(" ".join(map(str, row["inputs"])), "|", row["output"])
+        print()
+
+    bad = ["A AND", "A + B", "(A OR B", "import os"]
+    for expr in bad:
+        try:
+            truth_table(expr)
+            print("NOT REJECTED:", expr)
+        except ExpressionError as error:
+            print(f"Rejected '{expr}': {error}")
