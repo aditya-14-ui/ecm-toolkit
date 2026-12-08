@@ -1,0 +1,26 @@
+<!doctype html>
+<html>
+<head>
+  <title>{% block title %}ECM Toolkit{% endblock %}</title>
+  {% block head %}{% endblock %}
+  <style>
+    body { font-family: sans-serif; max-width: 800px; margin: 0 auto; padding: 0 16px 40px; }
+    nav { display: flex; gap: 16px; padding: 14px 0; border-bottom: 1px solid #ccc; margin-bottom: 24px; }
+    nav a { text-decoration: none; color: #1a56db; font-weight: bold; }
+    nav a.active { color: #111; border-bottom: 2px solid #111; }
+    input, select, button { padding: 8px; margin: 4px 0; }
+    .error { color: #c00; }
+    table { border-collapse: collapse; margin-top: 16px; }
+    th, td { border: 1px solid #999; padding: 6px 14px; text-align: center; }
+    th { background: #eee; }
+    td.out-1 { background: #d4f5d4; font-weight: bold; }
+  </style>
+</head>
+<body>
+  <nav>
+    <a href="/" class="{{ 'active' if request.endpoint == 'index' }}">RC Filter</a>
+    <a href="/truth-table" class="{{ 'active' if request.endpoint == 'truth_table_page' }}">Truth Table</a>
+  </nav>
+  {% block content %}{% endblock %}
+</body>
+</html>

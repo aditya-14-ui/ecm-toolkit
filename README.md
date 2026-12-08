@@ -18,6 +18,7 @@ A Flask web app with interactive tools for electronics students. It currently in
 - Magnitude (dB) and phase (degrees) Bode plots on a log frequency axis
 - -3 dB marker at the cutoff frequency
 - Input validation with an error message
+- Truth table generator for Boolean expressions (AND, OR, NOT, XOR), with a safe custom parser and input validation
 
 ## How it works
 
@@ -46,7 +47,6 @@ Python, Flask, NumPy, Plotly.js, HTML/CSS
 
 ## Planned
 
-- Truth table generator
 - Resistor network solver
 - K-map simplifier
 
