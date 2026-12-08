@@ -2,7 +2,10 @@ import math
 import numpy as np
 from flask import Flask, render_template, request
 
+from logic import truth_table, ExpressionError
+
 app = Flask(__name__)
+
 
 @app.route("/", methods=["GET", "POST"])
 def index():
@@ -28,6 +31,19 @@ def index():
         except ValueError:
             error = "Please enter positive numbers for R and C."
     return render_template("index.html", result=result, error=error)
+
+
+@app.route("/truth-table", methods=["GET", "POST"])
+def truth_table_page():
+    expression, table, error = "", None, None
+    if request.method == "POST":
+        expression = request.form.get("expression", "")
+        try:
+            table = truth_table(expression)
+        except ExpressionError as e:
+            error = str(e)
+    return render_template("truth_table.html", expression=expression, table=table, error=error)
+
 
 if __name__ == "__main__":
     app.run(debug=True)
