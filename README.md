@@ -10,6 +10,8 @@ A Flask web app with interactive tools for electronics students. It currently in
 
 ![Low-pass Bode plot](docs/screenshot-lowpass.png)
 
+![Truth table](docs/screenshot-truthtable.png)
+
 
 ## Features
 
@@ -43,7 +45,7 @@ Then open http://127.0.0.1:5000
 
 ## Tech stack
 
-Python, Flask, NumPy, Plotly.js, HTML/CSS
+Python, Flask, NumPy, Plotly.js, Bootstrap, HTML/CSS
 
 ## Planned
 
