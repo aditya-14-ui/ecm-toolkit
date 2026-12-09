@@ -3,29 +3,49 @@
 {% block title %}ECM Toolkit: Truth Table{% endblock %}
 
 {% block content %}
-<h1>Truth Table Generator</h1>
-<form method="POST">
-  <label>Boolean expression</label><br>
-  <input name="expression" type="text" size="40" maxlength="100"
-         value="{{ expression }}" placeholder="A and (B or not C)" required><br>
-  <button type="submit">Generate</button>
-</form>
-<p>Use single-letter variables (up to 6), the words AND, OR, NOT, XOR (or the symbols &amp;, |, !, ^), parentheses, and the constants 0 and 1.</p>
+<h1 class="h3 mb-1">Truth Table Generator</h1>
+<p class="text-muted">Enter a Boolean expression and see its output for every input combination.</p>
 
-{% if error %}<p class="error">{{ error }}</p>{% endif %}
+<div class="card shadow-sm mb-4">
+  <div class="card-body">
+    <form method="POST">
+      <label class="form-label" for="expression">Boolean expression</label>
+      <div class="input-group">
+        <input class="form-control" id="expression" name="expression" type="text" maxlength="100"
+               value="{{ expression }}" placeholder="A and (B or not C)" required>
+        <button class="btn btn-primary" type="submit">Generate</button>
+      </div>
+      <div class="form-text">
+        Single-letter variables (up to 6), AND, OR, NOT, XOR (or &amp; | ! ^), parentheses, and the constants 0 and 1.
+      </div>
+    </form>
+  </div>
+</div>
+
+{% if error %}<div class="alert alert-danger">{{ error }}</div>{% endif %}
 
 {% if table %}
-<table>
-  <tr>
-    {% for v in table.variables %}<th>{{ v }}</th>{% endfor %}
-    <th>Output</th>
-  </tr>
-  {% for row in table.rows %}
-  <tr>
-    {% for bit in row.inputs %}<td>{{ bit }}</td>{% endfor %}
-    <td class="out-{{ row.output }}">{{ row.output }}</td>
-  </tr>
-  {% endfor %}
-</table>
+<div class="card shadow-sm">
+  <div class="card-body">
+    <div class="table-responsive">
+      <table class="table table-bordered text-center w-auto mb-0">
+        <thead class="table-light">
+          <tr>
+            {% for v in table.variables %}<th>{{ v }}</th>{% endfor %}
+            <th>Output</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for row in table.rows %}
+          <tr>
+            {% for bit in row.inputs %}<td>{{ bit }}</td>{% endfor %}
+            <td {% if row.output %}class="table-success fw-bold"{% endif %}>{{ row.output }}</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
 {% endif %}
 {% endblock %}
