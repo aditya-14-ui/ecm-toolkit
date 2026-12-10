@@ -3,6 +3,7 @@ import numpy as np
 from flask import Flask, render_template, request
 
 from logic import truth_table, ExpressionError
+from resistor import solve_network, ResistorError
 
 app = Flask(__name__)
 
@@ -43,6 +44,17 @@ def truth_table_page():
         except ExpressionError as e:
             error = str(e)
     return render_template("truth_table.html", expression=expression, table=table, error=error)
+
+@app.route("/resistor", methods=["GET", "POST"])
+def resistor_page():
+    expression, result, error = "", None, None
+    if request.method == "POST":
+        expression = request.form.get("expression", "")
+        try:
+            result = solve_network(expression)
+        except ResistorError as e:
+            error = str(e)
+    return render_template("resistor.html", expression=expression, result=result, error=error)
 
 
 if __name__ == "__main__":
