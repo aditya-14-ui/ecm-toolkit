@@ -12,6 +12,7 @@ A Flask web app with interactive tools for electronics students. It currently in
 
 ![Truth table](docs/screenshot-truthtable.png)
 
+![K-map simplifier](docs/screenshot-kmap.png)
 
 ## Features
 
@@ -21,6 +22,7 @@ A Flask web app with interactive tools for electronics students. It currently in
 - -3 dB marker at the cutoff frequency
 - Input validation with an error message
 - Truth table generator for Boolean expressions (AND, OR, NOT, XOR), with a safe custom parser and input validation
+- K-map simplifier (2-4 variables, with don't-cares) using the Quine-McCluskey algorithm, with a Gray-code grid and a prime implicant table
 
 ## How it works
 
