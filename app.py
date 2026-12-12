@@ -1,5 +1,6 @@
 import math
 import numpy as np
+from kmap import solve_kmap, build_grid, KMapError
 from flask import Flask, render_template, request
 
 from logic import truth_table, ExpressionError
@@ -56,6 +57,22 @@ def resistor_page():
             error = str(e)
     return render_template("resistor.html", expression=expression, result=result, error=error)
 
+@app.route("/kmap", methods=["GET", "POST"])
+def kmap_page():
+    form = {"n": "4", "minterms": "", "dontcares": ""}
+    result, grid, error = None, None, None
+    if request.method == "POST":
+        form = {
+            "n": request.form.get("n", "4"),
+            "minterms": request.form.get("minterms", ""),
+            "dontcares": request.form.get("dontcares", ""),
+        }
+        try:
+            result = solve_kmap(form["n"], form["minterms"], form["dontcares"])
+            grid = build_grid(result)
+        except KMapError as e:
+            error = str(e)
+    return render_template("kmap.html", form=form, result=result, grid=grid, error=error)
 
 if __name__ == "__main__":
     app.run(debug=True)

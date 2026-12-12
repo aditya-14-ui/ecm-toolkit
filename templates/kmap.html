@@ -1,0 +1,152 @@
+{% extends "base.html" %}
+
+{% block title %}ECM Toolkit: K-map Simplifier{% endblock %}
+
+{% block head %}
+<style>
+  .kmap-cell { min-width: 80px; }
+  .kmap-cell .badge { margin: 1px; }
+</style>
+{% endblock %}
+
+{% block content %}
+{% set colors = ["#0d6efd", "#dc3545", "#198754", "#fd7e14", "#6f42c1", "#20c997", "#d63384", "#6c757d"] %}
+
+<h1 class="h3 mb-1">K-map Simplifier</h1>
+<p class="text-muted">Enter the minterms of a Boolean function and get the minimal sum-of-products expression, using the Quine-McCluskey method.</p>
+
+<div class="card shadow-sm mb-4">
+  <div class="card-body">
+    <form method="POST" class="row g-3">
+      <div class="col-md-3">
+        <label class="form-label" for="n">Variables</label>
+        <select class="form-select" id="n" name="n">
+          {% for k in [2, 3, 4] %}
+          <option value="{{ k }}" {% if form.n | string == k | string %}selected{% endif %}>{{ k }} (A{% if k >= 2 %}-{{ "ABCD"[k - 1] }}{% endif %})</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="col-md-5">
+        <label class="form-label" for="minterms">Minterms (output = 1)</label>
+        <input class="form-control" id="minterms" name="minterms" type="text" maxlength="60"
+               value="{{ form.minterms }}" placeholder="4, 8, 10, 11, 12, 15">
+      </div>
+      <div class="col-md-4">
+        <label class="form-label" for="dontcares">Don't-cares (optional)</label>
+        <input class="form-control" id="dontcares" name="dontcares" type="text" maxlength="60"
+               value="{{ form.dontcares }}" placeholder="9, 14">
+      </div>
+      <div class="col-12">
+        <button class="btn btn-primary" type="submit">Simplify</button>
+        <div class="form-text mt-2">
+          A is the leftmost bit, so with 3 variables, minterm 6 means A=1, B=1, C=0. Separate numbers with commas.
+        </div>
+      </div>
+    </form>
+    <div class="mt-2">
+      <span class="small text-muted me-2">Try:</span>
+      <button type="button" class="btn btn-outline-secondary btn-sm example" data-n="3" data-m="3,5,6,7" data-d="">3 variables: majority</button>
+      <button type="button" class="btn btn-outline-secondary btn-sm example" data-n="4" data-m="0,2,8,10" data-d="">4 variables: corners wrap</button>
+      <button type="button" class="btn btn-outline-secondary btn-sm example" data-n="4" data-m="4,8,10,11,12,15" data-d="9,14">4 variables: don't-cares</button>
+    </div>
+  </div>
+</div>
+
+{% if error %}<div class="alert alert-danger">{{ error }}</div>{% endif %}
+
+{% if result %}
+<div class="alert alert-success">
+  <div class="small">F({{ result.variables | join(", ") }}) = &Sigma; m({{ result.minterms | join(", ") }}){% if result.dontcares %} + d({{ result.dontcares | join(", ") }}){% endif %}</div>
+  <div class="fs-5">Minimal expression: <strong>F = {{ result.expression }}</strong></div>
+</div>
+
+<div class="card shadow-sm mb-4">
+  <div class="card-body">
+    <h2 class="h5">K-map</h2>
+    <div class="table-responsive">
+      <table class="table table-bordered text-center align-middle w-auto mb-2">
+        <thead>
+          <tr>
+            <th class="text-muted small">{{ grid.row_vars }} \ {{ grid.col_vars }}</th>
+            {% for label in grid.col_labels %}<th>{{ label }}</th>{% endfor %}
+          </tr>
+        </thead>
+        <tbody>
+          {% for row in grid.rows %}
+          <tr>
+            <th>{{ row.label }}</th>
+            {% for cell in row.cells %}
+            <td class="kmap-cell {% if cell.value == '1' %}table-success{% elif cell.value == 'X' %}table-warning{% endif %}">
+              <div class="fs-5 fw-bold">{{ cell.value }}</div>
+              <div class="small text-muted">m{{ cell.number }}</div>
+              {% for g in cell.groups %}<span class="badge" style="background: {{ colors[g % (colors | length)] }}">{{ g + 1 }}</span>{% endfor %}
+            </td>
+            {% endfor %}
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    <div class="small text-muted">
+      Green = 1, yellow X = don't-care. Numbered badges show which selected groups cover each cell.
+      Rows and columns are in Gray-code order, so groups can wrap around the edges.
+    </div>
+  </div>
+</div>
+
+{% if result.selected %}
+<div class="card shadow-sm mb-4">
+  <div class="card-body">
+    <h2 class="h5">Selected groups</h2>
+    <table class="table table-sm mb-0">
+      <thead><tr><th>#</th><th>Term</th><th>Pattern</th><th>Covers minterms</th></tr></thead>
+      <tbody>
+        {% for t in result.selected %}
+        <tr>
+          <td><span class="badge" style="background: {{ colors[loop.index0 % (colors | length)] }}">{{ loop.index }}</span></td>
+          <td>{{ t.term }}</td>
+          <td><code>{{ t.pattern }}</code></td>
+          <td>{{ t.covers | join(", ") }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endif %}
+
+{% if result.primes %}
+<div class="card shadow-sm">
+  <div class="card-body">
+    <h2 class="h5">All prime implicants</h2>
+    <table class="table table-sm mb-0">
+      <thead><tr><th>Term</th><th>Pattern</th><th>Covers minterms</th><th>Essential</th></tr></thead>
+      <tbody>
+        {% for p in result.primes %}
+        <tr>
+          <td>{{ p.term }}</td>
+          <td><code>{{ p.pattern }}</code></td>
+          <td>{{ p.covers | join(", ") }}</td>
+          <td>{{ "Yes" if p.essential else "No" }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+    <div class="small text-muted mt-2">
+      A pattern like <code>1-0-</code> means A=1, C=0, with B and D free (a dash means "doesn't matter").
+    </div>
+  </div>
+</div>
+{% endif %}
+{% endif %}
+
+<script>
+  document.querySelectorAll(".example").forEach(function (btn) {
+    btn.addEventListener("click", function () {
+      document.getElementById("n").value = btn.dataset.n;
+      document.getElementById("minterms").value = btn.dataset.m;
+      document.getElementById("dontcares").value = btn.dataset.d;
+    });
+  });
+</script>
+{% endblock %}
