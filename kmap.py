@@ -175,6 +175,36 @@ def check(result):
             return False
     return True
 
+GRAY = {1: ["0", "1"], 2: ["00", "01", "11", "10"]}
+
+
+def build_grid(result):
+    """Arrange the cells in Gray-code order and record which groups cover each one."""
+    n = result["n"]
+    row_bits = n // 2
+    col_bits = n - row_bits
+    ones = set(result["minterms"])
+    free = set(result["dontcares"])
+    patterns = [t["pattern"] for t in result["selected"]]
+
+    rows = []
+    for r in GRAY[row_bits]:
+        cells = []
+        for c in GRAY[col_bits]:
+            number = int(r + c, 2)
+            cells.append({
+                "number": number,
+                "value": "1" if number in ones else ("X" if number in free else "0"),
+                "groups": [i for i, p in enumerate(patterns) if covers(p, number, n)],
+            })
+        rows.append({"label": r, "cells": cells})
+
+    return {
+        "row_vars": LETTERS[:row_bits],
+        "col_vars": LETTERS[row_bits:n],
+        "col_labels": GRAY[col_bits],
+        "rows": rows,
+    }
 
 if __name__ == "__main__":
     # (variables, minterms, don't-cares, expected expression or None, expected number of terms)
