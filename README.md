@@ -54,6 +54,10 @@ python -m pytest
 
 The suite covers the expression parsers, the resistor solver, the K-map simplifier (every 2- and 3-variable function, plus random 4-variable functions with don't-cares) and the web routes, including bad input.
 
+## Feedback
+
+Found a bug or have an idea for a new tool? [Open an issue](https://github.com/aditya-14-ui/ecm-toolkit/issues/new/choose).
+
 ## Tech stack
 
 Python, Flask, NumPy, Plotly.js, Bootstrap, HTML/CSS
