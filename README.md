@@ -1,5 +1,9 @@
 # ECM Toolkit
 
+**Four interactive tools for electronics students, with automated tests and a live demo. Version 1.0.**
+
+
+
 **Live demo:** https://ecm-toolkit.onrender.com/
 
 > Hosted on a free tier, so the first load after a period of inactivity can take about a minute.
@@ -69,4 +73,5 @@ Python, Flask, NumPy, Plotly.js, Bootstrap, HTML/CSS
 
 ## Author
 
-Aditya Rajeev, first-year Electronics and Computer Engineering student
+YOUR NAME, first-year Electronics and Computer Engineering student
+[GitHub](https://github.com/aditya-14-ui) | [LinkedIn](www.linkedin.com/in/aditya-rajeev-2ba905440)
